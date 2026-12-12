@@ -1,0 +1,11 @@
+[Unit]
+Description=TM2121 samples inside TuneD lifetime
+After=tm2121-boot.service tuned.service tuned-ppd.service
+Requisite=tm2121-boot.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/tm2121-boot/observe.py after-start
+ExecStop=/usr/bin/python3 -I -B /usr/local/lib/tm2121-boot/observe.py before-stop

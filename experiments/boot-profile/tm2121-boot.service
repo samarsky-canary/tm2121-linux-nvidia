@@ -1,0 +1,18 @@
+[Unit]
+Description=TM2121 FUNR and MIFS observation
+After=local-fs.target sys-kernel-tracing.mount
+Before=tuned.service tuned-ppd.service
+Wants=tm2121-window.service
+RequiresMountsFor=/var/log /usr/local/lib/tm2121-boot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/usr/local/lib/tm2121-boot
+LogsDirectory=tm2121-boot
+LogsDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/sha256sum --check funr.sha256
+ExecStart=/usr/bin/insmod /usr/local/lib/tm2121-boot/tm2121-funr.ko
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/tm2121-boot/observe.py begin
+ExecStop=/usr/bin/python3 -I -B /usr/local/lib/tm2121-boot/observe.py end

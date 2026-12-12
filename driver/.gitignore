@@ -1,0 +1,15 @@
+/build/
+/funr/.*.cmd
+/funr/*.ko
+/funr/*.mod
+/funr/*.mod.c
+/funr/*.o
+/funr/Module.symvers
+/funr/modules.order
+/hqwi/.*.cmd
+/hqwi/*.ko
+/hqwi/*.mod
+/hqwi/*.mod.c
+/hqwi/*.o
+/hqwi/Module.symvers
+/hqwi/modules.order
