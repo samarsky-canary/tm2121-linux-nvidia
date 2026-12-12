@@ -1,0 +1,13 @@
+# Keep raw firmware dumps and Windows licensing tables local.
+*.[dD][aA][tT]
+*.[aA][mM][lL]
+*[mM][sS][dD][mM]*
+
+# Local Python caches and credentials
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
