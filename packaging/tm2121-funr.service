@@ -1,0 +1,10 @@
+[Unit]
+Description=Read Xiaomi TM2121 hardware profiles
+Wants=akmods.service
+After=akmods.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/modprobe tm2121_funr
+RemainAfterExit=yes

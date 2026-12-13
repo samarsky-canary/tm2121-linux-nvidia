@@ -3,8 +3,10 @@
 import argparse
 from pathlib import Path
 import signal
+import subprocess
 import sys
 
+SOURCE_TREE = Path(__file__).resolve().with_name('funr_module.py').is_file()
 STNM = Path('/sys/kernel/tm2121_funr/stnm')
 MODES = {
     '0x01': ('Balanced', 'speedometer'),
@@ -17,7 +19,9 @@ def read_mode():
     try:
         code = STNM.read_text(encoding='ascii').strip()
     except FileNotFoundError:
-        raise RuntimeError(f'Нет {STNM}. Индикатор не загружает модуль tm2121-funr.') from None
+        hint = ('Для временной загрузки запустите индикатор с --start.' if SOURCE_TREE else
+                'После установки перезагрузите ноутбук и проверьте systemctl status tm2121-funr.')
+        raise RuntimeError(f'Нет {STNM}. {hint}') from None
     except (OSError, UnicodeError) as error:
         raise RuntimeError(f'Не удалось прочитать STNM. {error}') from error
     if code not in MODES:
@@ -115,24 +119,54 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--status', action='store_true', help='Прочитать режим и выйти')
     group.add_argument('--demo', action='store_true', help='Примеры в трее без чтения оборудования')
+    parser.set_defaults(check=False, start=False)
+    if SOURCE_TREE:
+        group.add_argument('--check', action='store_true', help='Проверить сборку без загрузки')
+        group.add_argument('--start', action='store_true',
+                           help='При необходимости собрать и временно загрузить модуль через polkit')
     args = parser.parse_args()
     try:
-        initial = '0x01' if args.demo else read_mode()
-    except RuntimeError as error:
+        if args.check:
+            from funr_module import prepare
+            prepare()
+            return 0
+        if args.status:
+            initial = read_mode()
+            print(f'{MODES[initial][0]} (STNM {initial})')
+            return 0
+
+        initial = '0x01' if args.demo else None
+        if not args.demo and not args.start:
+            initial = read_mode()
+
+        from PySide6.QtDBus import QDBusConnection
+        from PySide6.QtWidgets import QApplication, QSystemTrayIcon
+
+        from PySide6.QtCore import QLocale
+        from PySide6.QtGui import QIcon
+
+        app = QApplication([sys.argv[0]])
+        app.setApplicationName('Xiaomi Performance')
+        app.setDesktopFileName('org.tm2121.ProfileIndicator')
+        if QLocale().language() == QLocale.Language.Russian:
+            app.setApplicationDisplayName('Режимы производительности Xiaomi')
+        app.setWindowIcon(QIcon.fromTheme(app.desktopFileName()))
+        app.setQuitOnLastWindowClosed(False)
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            raise RuntimeError('Системный лоток недоступен. Запустите индикатор в сеансе Plasma.')
+        bus = QDBusConnection.sessionBus()
+        if not bus.registerService(app.desktopFileName()):
+            raise RuntimeError('Индикатор уже запущен или недоступна сессионная шина D-Bus.')
+        if args.start:
+            if not STNM.exists():
+                from funr_module import prepare
+                prepare(load=True)
+            initial = read_mode()
+            print(f'{MODES[initial][0]} (STNM {initial})', flush=True)
+    except (RuntimeError, ImportError, OSError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
-    if args.status:
-        print(f'{MODES[initial][0]} (STNM {initial})')
-        return 0
 
-    from PySide6.QtWidgets import QApplication, QSystemTrayIcon
-
-    app = QApplication([sys.argv[0]])
-    app.setApplicationName('Xiaomi TM2121')
-    app.setQuitOnLastWindowClosed(False)
-    if not QSystemTrayIcon.isSystemTrayAvailable():
-        print('Системный лоток недоступен. Запустите индикатор в сеансе Plasma.', file=sys.stderr)
-        return 1
     indicator = Indicator(initial, args.demo)
     signal.signal(signal.SIGINT, lambda *_: indicator.quit())
     return app.exec()

@@ -1,0 +1,38 @@
+#!/usr/bin/bash
+# Smoke test without installing the RPM, loading a module or starting Plasma.
+set -euo pipefail
+rpmfile=$(realpath "${1:?Provide the indicator RPM}")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+rpm -K --nosignature "$rpmfile"
+rpm2cpio "$rpmfile" | cpio -id --quiet
+desktop-file-validate etc/xdg/autostart/*.desktop
+cmp etc/xdg/autostart/*.desktop usr/share/applications/*.desktop
+QT_QPA_PLATFORM=offscreen python3 - <<'PYTHON'
+from pathlib import Path
+from PySide6.QtGui import QGuiApplication, QIcon
+
+app = QGuiApplication([])
+QIcon.setThemeSearchPaths([str(Path('usr/share/icons').resolve()), '/usr/share/icons'])
+QIcon.setThemeName('hicolor')
+desktop = Path('usr/share/applications/org.tm2121.ProfileIndicator.desktop')
+assert f'Icon={desktop.stem}' in desktop.read_text().splitlines()
+icon = QIcon.fromTheme(desktop.stem)
+for size in (16, 32, 64):
+    assert not icon.pixmap(size, size).isNull()
+PYTHON
+systemd-analyze verify usr/lib/systemd/system/tm2121-funr.service
+usr/bin/tm2121-indicator --help
+mkdir -p .config/rpm
+echo "%_tmppath $work" > .config/rpm/macros
+kernel=$(uname -r)
+HOME=$work XDG_CONFIG_HOME=$work/.config akmodsbuild -k "$kernel" "$work"/usr/src/akmods/tm2121-funr-kmod.latest
+rpm2cpio kmod-*.rpm | cpio -id --quiet
+module=usr/lib/modules/$kernel/extra/tm2121-funr/tm2121-funr.ko
+test "$(modinfo -F name "$module")" = tm2121_funr
+test "$(modinfo -F vermagic "$module")" = "$(modinfo -F vermagic bitland_mifs_wmi)"
+ln -s usr/lib lib
+touch "lib/modules/$kernel/"{modules.order,modules.builtin,modules.builtin.modinfo}
+depmod -b "$work" "$kernel"
+modprobe --show-depends -d "$work" tm2121_funr | grep -F "/extra/tm2121-funr/tm2121-funr.ko"

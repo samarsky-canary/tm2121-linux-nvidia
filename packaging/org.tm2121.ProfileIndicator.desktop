@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Xiaomi Performance
+Name[ru]=Режимы производительности Xiaomi
+Comment=Show the current Fn+K mode in the Plasma system tray
+Comment[ru]=Индикатор аппаратных профилей Fn+K в системном лотке Plasma
+Exec=/usr/bin/tm2121-indicator
+Keywords=Fn+K;TM2121;Silent;Balanced;Turbo;
+Icon=org.tm2121.ProfileIndicator
+Terminal=false
+OnlyShowIn=KDE;
+Categories=System;Monitor;

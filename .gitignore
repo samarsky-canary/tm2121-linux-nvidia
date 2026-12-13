@@ -11,3 +11,6 @@ __pycache__/
 *.key
 *.pem
 *.pfx
+
+# Local RPM builds
+/dist/
