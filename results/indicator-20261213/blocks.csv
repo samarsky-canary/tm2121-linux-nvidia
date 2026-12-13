@@ -1,0 +1,9 @@
+block,active,stnm,mean_w,median_w,min_w,max_w,process_cpu_pct,system_busy_pct,brightness,gpu,tuned
+1,1,0x01,10.415,10.4155,9.169,11.498,0.1795,4.566,200,suspended,balanced-battery
+2,0,0x01,10.51185,10.437,9.794,11.44,0.0,4.972,200,suspended,balanced-battery
+3,0,0x01,10.44445,10.035,9.744,13.941,0.0,4.811,176|200|61|71,suspended,balanced-battery
+4,1,0x01,10.57005,10.4825,9.472,11.667,0.1538,4.712,200,suspended,balanced-battery
+5,0,0x01,10.67132,10.5975,9.661,11.777,0.0,4.67,200,suspended,balanced-battery
+6,1,0x01,11.02703,10.667,9.765,16.242,0.1282,5.583,200,suspended,balanced-battery
+7,1,0x01,10.1336,9.9145,9.282,11.932,0.1538,4.683,200,suspended,balanced-battery
+8,0,0x01,9.93148,9.552,9.355,11.166,0.0,4.31,200,suspended,balanced-battery
