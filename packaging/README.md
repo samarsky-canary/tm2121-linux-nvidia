@@ -1,5 +1,7 @@
 # Индикатор Fn+K для Fedora 45 KDE
 
+**Русский** · [English](README.en.md)
+
 Локальный RPM для Xiaomi Book Pro 16 2022, TM2121, BIOS XMAAD6B0P1717, x86_64, Secure Boot выключен. Предназначен для этой машины с установленными akmods и заголовками ядра. Не отключайте Secure Boot ради пакета.
 
 ## Установка
