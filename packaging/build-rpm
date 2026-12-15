@@ -7,7 +7,7 @@ mkdir "$top/SOURCES"
 cp driver/funr/{Makefile,tm2121-funr.c} driver/tm2121-profile.h "$top/SOURCES/"
 desktop-file-validate packaging/org.tm2121.ProfileIndicator.desktop
 rpmbuild --define "_tmppath $top" --define "_topdir $top" -bs packaging/tm2121-funr-kmod.spec
-cp "$top"/SRPMS/*.src.rpm scripts/profile_indicator.py packaging/*.{desktop,service,svg} "$top/SOURCES/"
+cp "$top"/SRPMS/*.src.rpm scripts/profile_{indicator,events}.py packaging/*.{desktop,service,svg} "$top/SOURCES/"
 rpmbuild --define "_tmppath $top" --define "_topdir $top" -bb packaging/akmod-tm2121-funr.spec
 mkdir -p dist
 cp "$top"/RPMS/x86_64/*.rpm dist/

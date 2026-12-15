@@ -1,6 +1,6 @@
 # Xiaomi Book Pro 16 2022 on Fedora KDE
 
-[Русский](README.md) · **English**  |  [Download Xiaomi Performance v0.1.0-2](https://github.com/samarsky-canary/tm2121-linux-nvidia/releases/tag/v0.1.0-2)
+[Русский](README.md) · **English**  |  [Download Xiaomi Performance v0.2.0-1](https://github.com/samarsky-canary/tm2121-linux-nvidia/releases/tag/v0.2.0-1)
 
 **[Compare Silent, Balanced and Turbo](HARDWARE_PROFILES.md)** · [KDE indicator](#hardware-profile-indicator-for-plasma) · [Reproduce the tests](TESTING.md) · [ACPI analysis](FEDORA.md)
 

@@ -36,7 +36,7 @@ class TrayTests(unittest.TestCase):
             'QT_QPA_PLATFORM': 'offscreen',
             'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/nonexistent',
         }))
-        cls.app = QApplication([])
+        cls.app = QApplication.instance() or QApplication([])
 
     def create(self, demo=False):
         self.osd = self.enterContext(patch.object(ui, 'show_osd'))

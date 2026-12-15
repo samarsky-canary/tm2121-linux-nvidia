@@ -119,7 +119,10 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--status', action='store_true', help='Прочитать режим и выйти')
     group.add_argument('--demo', action='store_true', help='Примеры в трее без чтения оборудования')
-    parser.set_defaults(check=False, start=False)
+    group.add_argument('--events', dest='poll', action='store_false',
+                       help='События WMI Netlink с резервным опросом (по умолчанию)')
+    group.add_argument('--poll', action='store_true', help='Опрос STNM каждые 500 мс')
+    parser.set_defaults(check=False, start=False, poll=False)
     if SOURCE_TREE:
         group.add_argument('--check', action='store_true', help='Проверить сборку без загрузки')
         group.add_argument('--start', action='store_true',
@@ -168,6 +171,10 @@ def main():
         return 1
 
     indicator = Indicator(initial, args.demo)
+    if not args.demo and not args.poll:
+        from profile_events import EventMonitor
+        monitor = EventMonitor(indicator)
+        app.aboutToQuit.connect(monitor.close)
     signal.signal(signal.SIGINT, lambda *_: indicator.quit())
     return app.exec()
 
